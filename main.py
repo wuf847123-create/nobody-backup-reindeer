@@ -18,21 +18,31 @@ LINE = (
 )
 
 
+MAX_CHARS = 160
+OUTPUT_NAME = "entry.txt"
+
+
+def check_line(line: str) -> None:
+    """Guard the bounty rules: one plain line, capped, no links/tags."""
+    assert "\n" not in line, "entry must be a single line"
+    assert line == line.strip(), "entry must not have outer whitespace"
+    assert "http" not in line, "entry must not contain a URL"
+    assert "#" not in line, "entry must not contain a hashtag"
+    assert len(line) == 92, f"expected 92 characters, got {len(line)}"
+    assert len(line) <= MAX_CHARS, f"entry exceeds {MAX_CHARS} characters"
+
+
 def main() -> None:
-    assert "\n" not in LINE
-    assert LINE == LINE.strip()
-    assert "http" not in LINE
-    assert "#" not in LINE
-    assert len(LINE) == 92
-    assert len(LINE) <= 160
+    check_line(LINE)
     print(LINE)
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / "entry.txt"
+    target = output_dir / OUTPUT_NAME
     target.write_text(LINE + "\n", encoding="utf-8")
     # Read the file back: the grader must receive exactly this line,
     # never a truncated or swapped one.
-    assert target.read_text(encoding="utf-8") == LINE + "\n"
+    written = target.read_text(encoding="utf-8")
+    assert written == LINE + "\n", "written entry does not match LINE"
 
 
 if __name__ == "__main__":
